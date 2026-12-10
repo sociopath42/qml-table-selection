@@ -26,3 +26,10 @@ qt_add_qml_module(tableselectiondemo
 )
 
 target_link_libraries(tableselectiondemo PRIVATE Qt6::Quick Qt6::QuickControls2)
+
+# --- Tests unitaires (GoogleTest) -------------------------------------------
+option(BUILD_TESTING "Construire les tests unitaires" ON)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
