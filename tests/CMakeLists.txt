@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Test)
 
 # GoogleTest : version installée sur le système, sinon téléchargée.
 find_package(GTest QUIET)
@@ -11,14 +11,16 @@ if(NOT GTest_FOUND)
 endif()
 include(GoogleTest)
 
-qt_add_executable(tst_selectionrolebinder
-    tst_selectionrolebinder.cpp
-    ${PROJECT_SOURCE_DIR}/selectionrolebinder.h ${PROJECT_SOURCE_DIR}/selectionrolebinder.cpp
+qt_add_executable(tst_selectabletablemodel
+    tst_selectabletablemodel.cpp
+    ${PROJECT_SOURCE_DIR}/selectabletablemodel.h ${PROJECT_SOURCE_DIR}/selectabletablemodel.cpp
     ${PROJECT_SOURCE_DIR}/personmodel.h ${PROJECT_SOURCE_DIR}/personmodel.cpp
 )
-target_include_directories(tst_selectionrolebinder PRIVATE ${PROJECT_SOURCE_DIR})
-# Qt6::Qml n'est requis que pour l'en-tête de QML_ELEMENT (qqmlregistration.h)
-target_link_libraries(tst_selectionrolebinder PRIVATE Qt6::Core Qt6::Gui Qt6::Qml GTest::gtest)
+target_include_directories(tst_selectabletablemodel PRIVATE ${PROJECT_SOURCE_DIR})
+# Qt6::Qml : uniquement pour l'en-tête des macros QML_* (qqmlregistration.h)
+# Qt6::Test : QAbstractItemModelTester (vérifie le respect du contrat des modèles)
+target_link_libraries(tst_selectabletablemodel PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Test GTest::gtest)
 
-gtest_discover_tests(tst_selectionrolebinder
+gtest_discover_tests(tst_selectabletablemodel
     PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

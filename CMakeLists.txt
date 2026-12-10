@@ -21,8 +21,8 @@ qt_add_qml_module(tableselectiondemo
     QML_FILES
         Main.qml
     SOURCES
+        selectabletablemodel.h selectabletablemodel.cpp
         personmodel.h personmodel.cpp
-        selectionrolebinder.h selectionrolebinder.cpp
 )
 
 target_link_libraries(tableselectiondemo PRIVATE Qt6::Quick Qt6::QuickControls2)

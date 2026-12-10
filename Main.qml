@@ -13,27 +13,9 @@ ApplicationWindow {
     visible: true
     title: qsTr("TableView + ItemSelectionModel ↔ rôle « checked »")
 
-    // --- Les trois briques -------------------------------------------------
-    PersonModel { id: personModel }                    // modèle C++ (rôle "checked")
-
-    ItemSelectionModel {                                // composant standard Qt
-        id: selModel
-        model: personModel
-    }
-
-    SelectionRoleBinder {                               // synchro sélection <-> rôle
-        selectionModel: selModel
-        roleName: "checked"
-    }
-
-    // Nombre de lignes sélectionnées, recalculé à chaque selectionChanged
-    property int selectedRowCount: 0
-    Connections {
-        target: selModel
-        function onSelectionChanged() {
-            window.selectedRowCount = selModel.selectedRows(0).length
-        }
-    }
+    // Le modèle C++ possède son ItemSelectionModel : le rôle "checked" d'une
+    // ligne EST sa sélection (une seule source de vérité, rien à synchroniser).
+    PersonModel { id: personModel }
 
     header: ToolBar {
         RowLayout {
@@ -49,8 +31,7 @@ ApplicationWindow {
             }
             Item { Layout.fillWidth: true }
             Label {
-                text: qsTr("Cochées (modèle) : %1   |   Sélectionnées (ItemSelectionModel) : %2")
-                        .arg(personModel.checkedCount).arg(window.selectedRowCount)
+                text: qsTr("Lignes cochées / sélectionnées : %1").arg(personModel.checkedCount)
             }
         }
     }
@@ -76,7 +57,7 @@ ApplicationWindow {
             ScrollBar.vertical: ScrollBar {}
 
             model: personModel
-            selectionModel: selModel  // fournit "selected"/"current" aux délégués
+            selectionModel: personModel.selectionModel  // fournit "selected"/"current" aux délégués
             // La navigation pointeur intégrée (Qt >= 6.4) vide la sélection à
             // chaque clic : on la coupe et on gère le clic nous-mêmes (TapHandler)
             // pour obtenir un comportement « clic = bascule de la ligne ».
@@ -120,16 +101,16 @@ ApplicationWindow {
                     visible: cell.column === 0
                     anchors.centerIn: parent
                     checked: cell.checked
-                    // Écrit le rôle -> le binder met à jour la sélection
+                    // Écrit le rôle -> le modèle met à jour sa sélection
                     onToggled: cell.model.checked = checked
                 }
 
                 // Clic sur la ligne : bascule la sélection de toute la ligne
-                // -> le binder met à jour le rôle "checked"
+                // -> le modèle republie le rôle "checked" (dataChanged)
                 TapHandler {
                     onTapped: {
                         const idx = personModel.index(cell.row, cell.column)
-                        selModel.setCurrentIndex(idx, ItemSelectionModel.Toggle
+                        personModel.selectionModel.setCurrentIndex(idx, ItemSelectionModel.Toggle
                                                       | ItemSelectionModel.Rows)
                     }
                 }
